@@ -25,10 +25,15 @@ dbref lookup_player(char *name) {
 	for (current = name; current; current = next) {
 		next = (char *) strchr(current, EXIT_DELIMITER);
 		if (next) {
-			strncpy(buf, current, next - current);
-			buf[next++ - current] = '\0';
-		} else
-			strcpy(buf, current);
+			size_t len = next - current;
+			if (len >= BUFFER_LEN) len = BUFFER_LEN - 1;
+			strncpy(buf, current, len);
+			buf[len] = '\0';
+			next++;
+		} else {
+			strncpy(buf, current, BUFFER_LEN - 1);
+			buf[BUFFER_LEN - 1] = '\0';
+		}
 		if ((hd = find_hash(buf, player_table, PLAYER_HASH_SIZE)))
 			player = (player == NOTHING) ? hd->dbval : AMBIGUOUS;
 	}
@@ -130,10 +135,15 @@ void delete_player(dbref who) {
 	for (current = NAME(who); current; current = next) {
 		next = (char *) strchr(current, EXIT_DELIMITER);
 		if (next) {
-			strncpy(buf, current, next - current);
-			buf[next++ - current] = '\0';
-		} else
-			strcpy(buf, current);
+			size_t len = next - current;
+			if (len >= BUFFER_LEN) len = BUFFER_LEN - 1;
+			strncpy(buf, current, len);
+			buf[len] = '\0';
+			next++;
+		} else {
+			strncpy(buf, current, BUFFER_LEN - 1);
+			buf[BUFFER_LEN - 1] = '\0';
+		}
 		free_hash(buf, player_table, PLAYER_HASH_SIZE);
 	}
 
@@ -164,10 +174,15 @@ void add_player(dbref who) {
 	for (current = NAME(who); current; current = next) {
 		next = (char *) strchr(current, EXIT_DELIMITER);
 		if (next) {
-			strncpy(buf, current, next - current);
-			buf[next++ - current] = '\0';
-		} else
-			strcpy(buf, current);
+			size_t len = next - current;
+			if (len >= BUFFER_LEN) len = BUFFER_LEN - 1;
+			strncpy(buf, current, len);
+			buf[len] = '\0';
+			next++;
+		} else {
+			strncpy(buf, current, BUFFER_LEN - 1);
+			buf[BUFFER_LEN - 1] = '\0';
+		}
 		/*  Will this work????? */
 		if (buf[0] == '\0')
 			return;

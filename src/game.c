@@ -51,7 +51,8 @@ void do_dump(__DO_PROTO) {
 				&& God(player)
 #endif /* GOD_PRIV */
 		) {
-			strcpy(dumpfile, arg1);
+   strncpy(dumpfile, arg1, BUFFER_LEN - 1);
+   dumpfile[BUFFER_LEN - 1] = '\0';
 			notify(player, player, "Dumping to file %s...", arg1);
 		}
 		last_dump = 0;
@@ -335,7 +336,8 @@ void process_command(dbref player, char *command, dbref cause) {
 			command++;
 		if (*command == '.')
 			*command = '@';
-		full_command = strcpy(xbuf, command);
+  strncpy(xbuf, command, BUFFER_LEN - 1);
+  xbuf[BUFFER_LEN - 1] = '\0';
 		for (; *full_command && !isspace(*full_command); full_command++)
 			;
 		if (*full_command)

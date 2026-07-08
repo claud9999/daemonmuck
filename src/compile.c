@@ -372,8 +372,9 @@ char * next_token() {
 			} else {
 				temp = (char *) malloc(strlen(next_char) + strlen(expansion)
 						+ 21);
-				strcpy(temp, expansion);
-				strcat(temp, next_char);
+    strncpy(temp, expansion, BUFFER_LEN - 1);
+    temp[BUFFER_LEN - 1] = '\0';
+    strncat(temp, next_char, BUFFER_LEN - strlen(temp) - 1);
 				free(expansion);
 				free(line_copy);
 				next_char = line_copy = temp;

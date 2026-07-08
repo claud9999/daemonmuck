@@ -62,9 +62,10 @@ int can_doit(dbref player, dbref thing, char *default_fail_msg)
 
     if(GET_OFAIL(thing) && !Dark(player))
     {
-      strcpy(buf, unparse_name(player));
-      strcat(buf, " ");
-      strcat(buf, pronoun_substitute(player, GET_OFAIL(thing)));
+      strncpy(buf, unparse_name(player), BUFFER_LEN - 1);
+      buf[BUFFER_LEN - 1] = '\0';
+      strncat(buf, " ", BUFFER_LEN - strlen(buf) - 1);
+      strncat(buf, pronoun_substitute(player, GET_OFAIL(thing)), BUFFER_LEN - strlen(buf) - 1);
       notify_except(player, loc, player, buf);
     }
     return 0;
@@ -77,9 +78,10 @@ int can_doit(dbref player, dbref thing, char *default_fail_msg)
 
     if(GET_OSUCC(thing) && !Dark(player))
     {
-      strcpy(buf, unparse_name(player));
-      strcat(buf, " ");
-      strcat(buf, pronoun_substitute(player, GET_OSUCC(thing)));
+      strncpy(buf, unparse_name(player), BUFFER_LEN - 1);
+      buf[BUFFER_LEN - 1] = '\0';
+      strncat(buf, " ", BUFFER_LEN - strlen(buf) - 1);
+      strncat(buf, pronoun_substitute(player, GET_OSUCC(thing)), BUFFER_LEN - strlen(buf) - 1);
       notify_except(player, loc, player, buf);
     }
     return 1;

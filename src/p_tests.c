@@ -347,7 +347,8 @@ void prims_abort(__P_PROTO) {
 		abort_interp("Invalid argument");
 	if (!p_oper1->data.string)
 		abort_interp("NULL argument");
-	strcpy(p_buf, DoNullInd(p_oper1->data.string));
+ strncpy(p_buf, DoNullInd(p_oper1->data.string), BUFFER_LEN - 1);
+ p_buf[BUFFER_LEN - 1] = '\0';
 	abort_interp(p_buf);
 }
 
@@ -373,7 +374,8 @@ void prims_checkargs(__P_PROTO) {
 		CLEAR(p_oper1);
 		return;
 	}
-	strcpy(p_buf, p_oper1->data.string); /* copy into local buffer */
+ strncpy(p_buf, p_oper1->data.string, BUFFER_LEN - 1);
+ p_buf[BUFFER_LEN - 1] = '\0';
 	currpos = strlen(p_buf) - 1;
 	stackpos = *top - 1;
 

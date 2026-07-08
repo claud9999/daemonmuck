@@ -111,7 +111,8 @@ void prims_name(__P_PROTO) {
 
 	p_ref = p_oper1->data.objref;
 	if (NAME(p_ref))
-		strcpy(p_buf, unparse_name(p_ref));
+  strncpy(p_buf, unparse_name(p_ref), BUFFER_LEN - 1);
+  p_buf[BUFFER_LEN - 1] = '\0';
 	else
 		p_buf[0] = '\0';
 
@@ -128,7 +129,8 @@ void prims_fullname(__P_PROTO) {
 
 	p_ref = p_oper1->data.objref;
 	if (NAME(p_ref))
-		strcpy(p_buf, NAME(p_ref));
+  strncpy(p_buf, NAME(p_ref), BUFFER_LEN - 1);
+  p_buf[BUFFER_LEN - 1] = '\0';
 	else
 		p_buf[0] = '\0';
 
@@ -144,7 +146,8 @@ void prims_desc(__P_PROTO) {
 
 	p_ref = p_oper1->data.objref;
 	if (GET_DESC(p_ref))
-		strcpy(p_buf, get_uncompress(GET_DESC(p_ref)));
+  strncpy(p_buf, get_uncompress(GET_DESC(p_ref)), BUFFER_LEN - 1);
+  p_buf[BUFFER_LEN - 1] = '\0';
 	else
 		p_buf[0] = '\0';
 
@@ -161,7 +164,8 @@ void prims_succ(__P_PROTO) {
 
 	p_ref = p_oper1->data.objref;
 	if (GET_SUCC(p_ref))
-		strcpy(p_buf, get_uncompress(GET_SUCC(p_ref)));
+  strncpy(p_buf, get_uncompress(GET_SUCC(p_ref)), BUFFER_LEN - 1);
+  p_buf[BUFFER_LEN - 1] = '\0';
 	else
 		p_buf[0] = '\0';
 
@@ -178,7 +182,8 @@ void prims_fail(__P_PROTO) {
 
 	p_ref = p_oper1->data.objref;
 	if (GET_FAIL(p_ref))
-		strcpy(p_buf, get_uncompress(GET_FAIL(p_ref)));
+  strncpy(p_buf, get_uncompress(GET_FAIL(p_ref)), BUFFER_LEN - 1);
+  p_buf[BUFFER_LEN - 1] = '\0';
 	else
 		p_buf[0] = '\0';
 
@@ -195,7 +200,8 @@ void prims_drop(__P_PROTO) {
 
 	p_ref = p_oper1->data.objref;
 	if (GET_DROP(p_ref))
-		strcpy(p_buf, get_uncompress(GET_DROP(p_ref)));
+  strncpy(p_buf, get_uncompress(GET_DROP(p_ref)), BUFFER_LEN - 1);
+  p_buf[BUFFER_LEN - 1] = '\0';
 	else
 		p_buf[0] = '\0';
 
@@ -212,7 +218,8 @@ void prims_osucc(__P_PROTO) {
 
 	p_ref = p_oper1->data.objref;
 	if (GET_OSUCC(p_ref))
-		strcpy(p_buf, get_uncompress(GET_OSUCC(p_ref)));
+  strncpy(p_buf, get_uncompress(GET_OSUCC(p_ref)), BUFFER_LEN - 1);
+  p_buf[BUFFER_LEN - 1] = '\0';
 	else
 		p_buf[0] = '\0';
 
@@ -229,7 +236,8 @@ void prims_ofail(__P_PROTO) {
 
 	p_ref = p_oper1->data.objref;
 	if (GET_OFAIL(p_ref))
-		strcpy(p_buf, get_uncompress(GET_OFAIL(p_ref)));
+  strncpy(p_buf, get_uncompress(GET_OFAIL(p_ref)), BUFFER_LEN - 1);
+  p_buf[BUFFER_LEN - 1] = '\0';
 	else
 		p_buf[0] = '\0';
 
@@ -246,7 +254,8 @@ void prims_odrop(__P_PROTO) {
 
 	p_ref = p_oper1->data.objref;
 	if (GET_ODROP(p_ref))
-		strcpy(p_buf, get_uncompress(GET_ODROP(p_ref)));
+  strncpy(p_buf, get_uncompress(GET_ODROP(p_ref)), BUFFER_LEN - 1);
+  p_buf[BUFFER_LEN - 1] = '\0';
 	else
 		p_buf[0] = '\0';
 
@@ -283,14 +292,14 @@ void prims_setname(__P_PROTO) {
 			log_status("NAME CHANGE: %s(#%d) to %s\n", NAME(p_ref), p_ref, b);
 			snprintf(p_buf, BUFFER_LEN, "%s did a name change:", unparse_name(
 					player));
-			strcat(p_buf, unparse_name(p_ref));
-			strcat(p_buf, "->");
+   strncat(p_buf, unparse_name(p_ref), BUFFER_LEN - strlen(p_buf) - 1);
+   strncat(p_buf, "->", BUFFER_LEN - strlen(p_buf) - 1);
 			delete_player(p_ref);
 			if (NAME(p_ref))
 				free(NAME(p_ref));
 			NAME(p_ref) = dup_string(b);
 			add_player(p_ref);
-			strcat(p_buf, unparse_name(p_ref));
+   strncat(p_buf, unparse_name(p_ref), BUFFER_LEN - strlen(p_buf) - 1);
 			if (o_notify_wiz) {
 				notify_wizards(p_buf);
 			}
@@ -683,7 +692,8 @@ void prims_is_propdir(__P_PROTO) {
 		abort_interp("Null string not allowed. (2)");
 
 	p_ref = p_oper1->data.objref;
-	strcpy(p_buf, p_oper2->data.string);
+ strncpy(p_buf, p_oper2->data.string, BUFFER_LEN - 1);
+ p_buf[BUFFER_LEN - 1] = '\0';
 
 	CLEAR(p_oper1);
 	CLEAR(p_oper2);

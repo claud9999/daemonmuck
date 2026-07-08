@@ -676,12 +676,15 @@ void prims_socket_host(__P_PROTO) {
 	if (p_oper1->type != PROG_INTEGER)
 		abort_interp("Non-integer argument");
 	if (!(d = check_muf_desc(p_oper1->data.number)))
-		strcpy(p_buf, "");
+  strncpy(p_buf, "", BUFFER_LEN - 1);
+  p_buf[BUFFER_LEN - 1] = '\0';
 	else {
 		if (d->hostname)
-			strcpy(p_buf, d->hostname);
+   strncpy(p_buf, d->hostname, BUFFER_LEN - 1);
+   p_buf[BUFFER_LEN - 1] = '\0';
 		else
-			strcpy(p_buf, "");
+   strncpy(p_buf, "", BUFFER_LEN - 1);
+   p_buf[BUFFER_LEN - 1] = '\0';
 	}
 
 	push(arg, top, PROG_STRING, MIPSCAST &p_buf);
@@ -703,7 +706,8 @@ void prims_socket_fgets(__P_PROTO) {
 	if (!d->fd)
 		abort_interp("Couldn't open stream.");
 	if (!fgets(p_buf, sizeof(p_buf), d->fd))
-		strcpy(p_buf, "");
+  strncpy(p_buf, "", BUFFER_LEN - 1);
+  p_buf[BUFFER_LEN - 1] = '\0';
 
 	push(arg, top, PROG_STRING, MIPSCAST &p_buf);
 }

@@ -144,19 +144,22 @@ void prims_pstack(__P_PROTO) {
 	for (; sp < *top; sp++) {
 		char *el;
 		if (sp) {
-			strcpy(bp, ", ");
+			strncpy(bp, ", ", BUFEND - bp);
 			ADV;
 		}
 		el = insttotext(arg + sp);
 		if (bp + strlen(el) >= BUFEND) {
-			strcpy(bp, "...");
+   strncpy(bp, "...", BUFFER_LEN - 1);
+   bp[BUFFER_LEN - 1] = '\0';
 			ADV;
 			break;
 		}
-		strcpy(bp, el);
+  strncpy(bp, el, BUFFER_LEN - 1);
+  bp[BUFFER_LEN - 1] = '\0';
 		ADV;
 	}
-	strcpy(bp, " )");
+ strncpy(bp, " )", BUFFER_LEN - 1);
+ bp[BUFFER_LEN - 1] = '\0';
 	notify(player, player, &buffer[0]);
 
 #undef ADV

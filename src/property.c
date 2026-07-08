@@ -451,8 +451,8 @@ void notify_pdrecurse(dbref player, propdir *p, char *match, char access,
 			end = buf2 + strlen(buf2);
 			if ((p->child) && check_perms(p->perms, access, PT_SRCH)) {
 				if (*junk) {
-					strcat(buf2, p->name);
-					strcat(buf2, "/");
+     strncat(buf2, p->name, BUFFER_LEN - strlen(buf2) - 1);
+     strncat(buf2, "/", BUFFER_LEN - strlen(buf2) - 1);
 					while (*junk == '/')
 						junk++;
 					notify_pdrecurse(player, p->child, junk, access, longform);
@@ -491,7 +491,8 @@ void notify_propdir(dbref player, dbref obj, char *match, char access,
 void change_perms(dbref obj, char *name, char perms, char access) {
 	propdir *p;
 
-	strcpy(buf, name);
+ strncpy(buf, name, BUFFER_LEN - 1);
+ buf[BUFFER_LEN - 1] = '\0';
 	p = find_property(obj, buf, access);
 	if (p && check_perms(p->perms, access, PT_CHANGE)) {
 		if (access == ACCESS_WI)
@@ -520,19 +521,23 @@ int nextprop(char *buffer, propdir *p, char *name, char sub, char access) {
 		;
 	if (tmp && name && *name) {
 		if (nextprop(buffer, tmp->child, name, sub, access)) {
-			strcpy(buf, uncompress(tmp->name));
-			strcat(buf, "/");
-			strcat(buf, buffer);
-			strcpy(buffer, buf);
+   strncpy(buf, uncompress(tmp->name), BUFFER_LEN - 1);
+   buf[BUFFER_LEN - 1] = '\0';
+   strncat(buf, "/", BUFFER_LEN - strlen(buf) - 1);
+   strncat(buf, buffer, BUFFER_LEN - strlen(buf) - 1);
+   strncpy(buffer, buf, BUFFER_LEN - 1);
+   buffer[BUFFER_LEN - 1] = '\0';
 		} else {
 			if ((tmp = find_see(tmp->next, access)))
-				strcpy(buffer, uncompress(tmp->name));
+    strncpy(buffer, uncompress(tmp->name), BUFFER_LEN - 1);
+    buffer[BUFFER_LEN - 1] = '\0';
 			else
 				return 0;
 		}
 	} else {
 		if (!tmp)
-			strcpy(buffer, uncompress(p->name));
+   strncpy(buffer, uncompress(p->name), BUFFER_LEN - 1);
+   buffer[BUFFER_LEN - 1] = '\0';
 		else {
 			if (sub)
 				p = find_see(tmp->child, access);
@@ -540,16 +545,18 @@ int nextprop(char *buffer, propdir *p, char *name, char sub, char access) {
 				p = NULL;
 
 			if (p) {
-				strcpy(buffer, uncompress(tmp->name));
-				strcat(buffer, "/");
+    strncpy(buffer, uncompress(tmp->name), BUFFER_LEN - 1);
+    buffer[BUFFER_LEN - 1] = '\0';
+    strncat(buffer, "/", BUFFER_LEN - strlen(buffer) - 1);
 				tmp = p;
 			} else {
-				strcpy(buffer, "");
+    strncpy(buffer, "", BUFFER_LEN - 1);
+    buffer[BUFFER_LEN - 1] = '\0';
 				tmp = find_see(tmp->next, access);
 			}
 
 			if (tmp)
-				strcat(buffer, uncompress(tmp->name));
+    strncat(buffer, uncompress(tmp->name), BUFFER_LEN - strlen(buffer) - 1);
 			else
 				return 0;
 		}
@@ -564,9 +571,11 @@ void next_property(char *buffer, dbref obj, char *name, char access) {
 		nextprop(buffer, DBFETCHPROP(obj), name, name[strlen(name) - 1] == '/',
 				access);
 	else if (DBFETCHPROP(obj))
-		strcpy(buffer, DBFETCHPROP(obj)->name);
+  strncpy(buffer, DBFETCHPROP(obj)->name, BUFFER_LEN - 1);
+  buffer[BUFFER_LEN - 1] = '\0';
 	else
-		strcpy(buffer, "");
+  strncpy(buffer, "", BUFFER_LEN - 1);
+  buffer[BUFFER_LEN - 1] = '\0';
 }
 
 int has_next_property(dbref obj, char *name, char access, int child) {
@@ -582,8 +591,8 @@ void putproperties_recurse(FILE *f, propdir *p) {
 	for (; p; p = p->next) {
 		if (p->child) {
 			end = buf2 + strlen(buf2);
-			strcat(buf2, p->name);
-			strcat(buf2, "/");
+   strncat(buf2, p->name, BUFFER_LEN - strlen(buf2) - 1);
+   strncat(buf2, "/", BUFFER_LEN - strlen(buf2) - 1);
 			putproperties_recurse(f, p->child);
 			*end = '\0';
 		}
@@ -594,7 +603,8 @@ void putproperties_recurse(FILE *f, propdir *p) {
 }
 
 void putproperties(FILE *f, dbref obj) {
-	strcpy(buf2, "");
+ strncpy(buf2, "", BUFFER_LEN - 1);
+ buf2[BUFFER_LEN - 1] = '\0';
 	putproperties_recurse(f, DBFETCHPROP(obj));
 }
 

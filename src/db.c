@@ -56,7 +56,8 @@ char *make_password(char *plaintext) {
 	salt[2] = '\0';
 
 	tmp = (char *) malloc(sizeof(char) * 14);
-	strcpy(tmp, crypt(plaintext, salt));
+	strncpy(tmp, crypt(plaintext, salt), 13);
+	tmp[13] = '\0';
 	free(plaintext);
 	return (tmp);
 }

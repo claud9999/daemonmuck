@@ -9,7 +9,8 @@
 char *unparse_name(dbref thing)
 {
   static char buf[BUFFER_LEN], *first;
-  strcpy(buf, DBFETCH(thing)->name);
+  strncpy(buf, DBFETCH(thing)->name, BUFFER_LEN - 1);
+  buf[BUFFER_LEN - 1] = '\0';
   first = (char *)strchr(buf, ';');
   if (first) *first = '\0';
   return buf;
@@ -61,12 +62,14 @@ static void unparse_boolexp1(dbref player, boolexp *b, boolexp_type outer_type)
 
   if ((buftop - boolexp_buf) > (BUFFER_LEN - OVERFLOW))
   {
-    strcpy(buftop, "... (ovflw)");
+    strncpy(buftop, "... (ovflw)", BUFFER_LEN - 1);
+    buftop[BUFFER_LEN - 1] = '\0';
     buftop += strlen(buftop);
   }
   else if(b == TRUE_BOOLEXP)
   {
-    strcpy(buftop, "*UNLOCKED*");
+    strncpy(buftop, "*UNLOCKED*", BUFFER_LEN - 1);
+    buftop[BUFFER_LEN - 1] = '\0';
     buftop += strlen(buftop);
   }
   else
@@ -94,13 +97,15 @@ static void unparse_boolexp1(dbref player, boolexp *b, boolexp_type outer_type)
         unparse_boolexp1(player, b->sub1, b->type);
         break;
       case BOOLEXP_CONST:
-        strcpy(buftop, unparse_object(player, b->thing));
+        strncpy(buftop, unparse_object(player, b->thing), BUFFER_LEN - (buftop - buf) - 1);
+        buftop[BUFFER_LEN - 1] = '\0';
         buftop += strlen(buftop);
         break;
       case BOOLEXP_PROP:
-        strcpy(buftop, b->prop_name);
-        strcat(buftop, ":");
-        if (b->prop_data) strcat(buftop, b->prop_data);
+        strncpy(buftop, b->prop_name, BUFFER_LEN - 1);
+        buftop[BUFFER_LEN - 1] = '\0';
+        strncat(buftop, ":", BUFFER_LEN - strlen(buftop) - 1);
+        strncat(buftop, b->prop_data, BUFFER_LEN - strlen(buftop) - 1);
         buftop += strlen(buftop);
         break;
       default:

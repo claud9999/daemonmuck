@@ -415,9 +415,11 @@ void autostart_frames() {
 			val = get_property_data(i, "_autostart", access_rights(OWNER(i), i,
 					NOTHING));
 			if (val)
-				strcpy(match_args, val);
+    strncpy(match_args, val, BUFFER_LEN - 1);
+    match_args[BUFFER_LEN - 1] = '\0';
 			else
-				strcpy(match_args, "");
+    strncpy(match_args, "", BUFFER_LEN - 1);
+    match_args[BUFFER_LEN - 1] = '\0';
 
 			for (loop = 0; loop < DBFETCH(i)->sp.exit.ndest; loop++) {
 				pgm = DBFETCH(i)->sp.exit.dest[loop];

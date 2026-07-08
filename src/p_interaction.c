@@ -114,7 +114,8 @@ void prims_force(__P_PROTO) {
 	who = p_oper1->data.objref;
 	if (FLAGS(who) & INTERACTIVE)
 		abort_interp("Object is in interactive mode.");
-	strcpy(str, p_oper2->data.string);
+ strncpy(str, p_oper2->data.string, BUFFER_LEN - 1);
+ str[BUFFER_LEN - 1] = '\0';
 
 	process_command(who, str, who);
 
@@ -384,7 +385,8 @@ void prims_kill_macro(__P_PROTO) {
 	if (!fr->wizard)
 		abort_interp("Permission denied");
 
-	strcpy(tmp, p_oper1->data.string);
+ strncpy(tmp, p_oper1->data.string, BUFFER_LEN - 1);
+ tmp[BUFFER_LEN - 1] = '\0';
 
 	if (!string_compare(tmp, macrotop->name)) {
 		macrotable *macrotemp = macrotop;
@@ -415,9 +417,11 @@ void prims_get_macro(__P_PROTO) {
 		abort_interp("NULL argument.");
 
 	if (!(tmp = (char *) macro_expansion(macrotop, p_oper1->data.string)))
-		strcpy(p_buf, "");
+  strncpy(p_buf, "", BUFFER_LEN - 1);
+  p_buf[BUFFER_LEN - 1] = '\0';
 	else
-		strcpy(p_buf, tmp);
+  strncpy(p_buf, tmp, BUFFER_LEN - 1);
+  p_buf[BUFFER_LEN - 1] = '\0';
 
 	CLEAR(p_oper1);
 	push(arg, top, PROG_STRING, MIPSCAST dup_string(p_buf));
@@ -528,7 +532,8 @@ void prims_insert(__P_PROTO) {
 
 	if (!p_oper1->data.string)
 		abort_interp("NULL argument. (3)");
-	strcpy(p_buf, p_oper1->data.string);
+ strncpy(p_buf, p_oper1->data.string, BUFFER_LEN - 1);
+ p_buf[BUFFER_LEN - 1] = '\0';
 
 	DBFETCH(player)->sp.player.insert_mode++;
 	DBSTORE(p_ref, sp.program.first, read_program(p_ref));

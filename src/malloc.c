@@ -141,7 +141,8 @@ static void record_busy(unsigned long int p)
  l = -1;
  h = busy_fill;
  if (h >= BUSY_SIZE)
-  { strcpy(&buf[0],"malloc busy table overflow!\n");
+  { strncpy(&buf[0],"malloc busy table overflow!\n", sizeof(buf) - 1);
+    buf[sizeof(buf) - 1] = '\0';
     write(2,&buf[0],strlen(&buf[0]));
     abort();
   }
@@ -152,9 +153,13 @@ static void record_busy(unsigned long int p)
     if (v >= p) h = m;
   }
  if (l == h)
-  { strcpy(&buf[0],"malloc returned 0x");
-    fmt_hex(&buf[strlen(&buf[0])],(int)p);
-    strcpy(&buf[strlen(&buf[0])],"twice!\n");
+  { strncpy(&buf[0],"malloc returned 0x", sizeof(buf) - 1);
+    buf[sizeof(buf) - 1] = '\0';
+    size_t pos = strlen(&buf[0]);
+    if (pos < sizeof(buf) - 1) fmt_hex(&buf[pos], (int)p);
+    pos = strlen(&buf[0]);
+    if (pos < sizeof(buf) - 1) strncat(&buf[0], "twice!\n", sizeof(buf) - pos - 1);
+    buf[sizeof(buf) - 1] = '\0';
     write(2,&buf[0],strlen(&buf[0]));
     abort();
   }
@@ -178,7 +183,8 @@ static void record_unbusy(unsigned long int p)
  l = -1;
  h = busy_fill;
  if (h < 1)
-  { strcpy(&buf[0],"malloc busy table underflow!\n");
+  { strncpy(&buf[0],"malloc busy table underflow!\n", sizeof(buf) - 1);
+    buf[sizeof(buf) - 1] = '\0';
     write(2,&buf[0],strlen(&buf[0]));
     abort();
   }
@@ -189,9 +195,13 @@ static void record_unbusy(unsigned long int p)
     if (v >= p) h = m;
   }
  if (l != h)
-  { strcpy(&buf[0],"freeing unallocated 0x");
-    fmt_hex(&buf[strlen(&buf[0])],(int)p);
-    strcpy(&buf[strlen(&buf[0])],"!\n");
+  { strncpy(&buf[0],"freeing unallocated 0x", sizeof(buf) - 1);
+    buf[sizeof(buf) - 1] = '\0';
+    size_t pos = strlen(&buf[0]);
+    if (pos < sizeof(buf) - 1) fmt_hex(&buf[pos], (int)p);
+    pos = strlen(&buf[0]);
+    if (pos < sizeof(buf) - 1) strncat(&buf[0], "!\n", sizeof(buf) - pos - 1);
+    buf[sizeof(buf) - 1] = '\0';
     write(2,&buf[0],strlen(&buf[0]));
     abort();
   }
@@ -255,9 +265,12 @@ void *muck_malloc(int nb, const char *file, int line)
 #endif
 
 #ifdef MALTRACE
- strcpy(&buf[0],"[malloc ");
- fmt_dec(&buf[strlen(&buf[0])],nb);
- strcpy(&buf[strlen(&buf[0])]," -> ");
+ strncpy(&buf[0],"[malloc ", sizeof(buf) - 1);
+ buf[sizeof(buf) - 1] = '\0';
+ size_t pos = strlen(&buf[0]);
+ if (pos < sizeof(buf) - 1) fmt_dec(&buf[pos], nb);
+ pos = strlen(&buf[0]);
+ if (pos < sizeof(buf) - 1) strncat(&buf[0], " -> ", sizeof(buf) - pos - 1);
 #endif
  p = malloc(nb+EXTRABYTES);
 #ifdef RECORD_BUSY
@@ -289,8 +302,11 @@ void *muck_malloc(int nb, const char *file, int line)
  fill(p,nb,1);
 #endif
 #ifdef MALTRACE
- fmt_hex(&buf[strlen(&buf[0])],(int)p);
- strcpy(&buf[strlen(&buf[0])],"]\n");
+ size_t pos = strlen(&buf[0]);
+ if (pos < sizeof(buf) - 1) fmt_hex(&buf[pos], (int)p);
+ pos = strlen(&buf[0]);
+ if (pos < sizeof(buf) - 1) strncat(&buf[0], "]\n", sizeof(buf) - pos - 1);
+ buf[sizeof(buf) - 1] = '\0';
  write(2,&buf[0],strlen(&buf[0]));
 #endif
  return(p);
@@ -307,11 +323,16 @@ void *muck_realloc(void *old, int nb, const char *file, int line)
 #endif
 
 #ifdef MALTRACE
- strcpy(&buf[0],"[realloc ");
- fmt_hex(&buf[strlen(&buf[0])],(int)old);
- strcpy(&buf[strlen(&buf[0])],",");
- fmt_dec(&buf[strlen(&buf[0])],nb);
- strcpy(&buf[strlen(&buf[0])]," -> ");
+ strncpy(&buf[0],"[realloc ", sizeof(buf) - 1);
+ buf[sizeof(buf) - 1] = '\0';
+ size_t pos = strlen(&buf[0]);
+ if (pos < sizeof(buf) - 1) fmt_hex(&buf[pos], (int)old);
+ pos = strlen(&buf[0]);
+ if (pos < sizeof(buf) - 1) strncat(&buf[0], ",", sizeof(buf) - pos - 1);
+ pos = strlen(&buf[0]);
+ if (pos < sizeof(buf) - 1) fmt_dec(&buf[pos], nb);
+ pos = strlen(&buf[0]);
+ if (pos < sizeof(buf) - 1) strncat(&buf[0], " -> ", sizeof(buf) - pos - 1);
 #endif
  if (old == 0)
   { p = malloc(nb+EXTRABYTES);
@@ -367,8 +388,11 @@ void *muck_realloc(void *old, int nb, const char *file, int line)
 #endif
  p += EXTRABYTES;
 #ifdef MALTRACE
- fmt_hex(&buf[strlen(&buf[0])],(int)p);
- strcpy(&buf[strlen(&buf[0])],"]\n");
+ size_t pos = strlen(&buf[0]);
+ if (pos < sizeof(buf) - 1) fmt_hex(&buf[pos], (int)p);
+ pos = strlen(&buf[0]);
+ if (pos < sizeof(buf) - 1) strncat(&buf[0], "]\n", sizeof(buf) - pos - 1);
+ buf[sizeof(buf) - 1] = '\0';
  write(2,&buf[0],strlen(&buf[0]));
 #endif
  return(p);
@@ -391,9 +415,13 @@ void muck_free(void *obj, const char *file, int line)
 #endif
 
 #ifdef MALTRACE
- strcpy(&buf[0],"[free ");
- fmt_hex(&buf[strlen(&buf[0])],(int)obj);
- strcpy(&buf[strlen(&buf[0])],"]\n");
+ strncpy(&buf[0],"[free ", sizeof(buf) - 1);
+ buf[sizeof(buf) - 1] = '\0';
+ size_t pos = strlen(&buf[0]);
+ if (pos < sizeof(buf) - 1) fmt_hex(&buf[pos], (int)obj);
+ pos = strlen(&buf[0]);
+ if (pos < sizeof(buf) - 1) strncat(&buf[0], "]\n", sizeof(buf) - pos - 1);
+ buf[sizeof(buf) - 1] = '\0';
  write(2,&buf[0],strlen(&buf[0]));
 #endif
  if (obj == 0) return;

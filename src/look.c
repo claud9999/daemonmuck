@@ -56,13 +56,16 @@ void exec_or_notify(dbref player, dbref thing, char *message) {
 				notify(player, player, "You'll probably want to look again...");
 		} else {
 			char PREV_match_args[BUFFER_LEN];
-			strcpy(PREV_match_args, match_args);
-			strcpy(match_args, p);
+			strncpy(PREV_match_args, match_args, BUFFER_LEN - 1);
+			PREV_match_args[BUFFER_LEN - 1] = '\0';
+			strncpy(match_args, p, BUFFER_LEN - 1);
+			match_args[BUFFER_LEN - 1] = '\0';
 			fr = new_frame(player, i, thing, DBFETCH(player)->location, 1);
 			run_frame(fr, 1);
 			if (fr && (fr->status != STATUS_SLEEP))
 				free_frame(fr);
-			strcpy(match_args, PREV_match_args);
+			strncpy(match_args, PREV_match_args, BUFFER_LEN - 1);
+			match_args[BUFFER_LEN - 1] = '\0';
 		}
 	} else
 		notify(player, player, p);
@@ -178,91 +181,92 @@ void do_look_at(__DO_PROTO) {
 char buf[BUFFER_LEN];
 char *flag_description(dbref thing) {
 	// No user-defined %s below, so as long as buf is long enough...no risk of overflow
-	strcpy(buf, "  Type: ");
+	strncpy(buf, "  Type: ", BUFFER_LEN - 1);
+	buf[BUFFER_LEN - 1] = '\0';
 	switch (Typeof(thing)) {
 	case TYPE_ROOM:
-		strcat(buf, "ROOM");
+		strncat(buf, "ROOM", BUFFER_LEN - strlen(buf) - 1);
 		break;
 	case TYPE_EXIT:
-		strcat(buf, "EXIT/ACTION");
+		strncat(buf, "EXIT/ACTION", BUFFER_LEN - strlen(buf) - 1);
 		break;
 	case TYPE_THING:
-		strcat(buf, "THING");
+		strncat(buf, "THING", BUFFER_LEN - strlen(buf) - 1);
 		break;
 	case TYPE_PLAYER:
-		strcat(buf, "PLAYER");
+		strncat(buf, "PLAYER", BUFFER_LEN - strlen(buf) - 1);
 		break;
 	case TYPE_PROGRAM:
-		strcat(buf, "PROGRAM");
+		strncat(buf, "PROGRAM", BUFFER_LEN - strlen(buf) - 1);
 		break;
 	case TYPE_GARBAGE:
-		strcat(buf, "GARBAGE");
+		strncat(buf, "GARBAGE", BUFFER_LEN - strlen(buf) - 1);
 		break;
 	default:
-		strcat(buf, "***UNKNOWN TYPE***");
+		strncat(buf, "***UNKNOWN TYPE***", BUFFER_LEN - strlen(buf) - 1);
 		break;
 	}
 
 	if (FLAGS(thing) & ~TYPE_MASK) {
 		/* print flags */
-		strcat(buf, "  Flags:");
+		strncat(buf, "  Flags:", BUFFER_LEN - strlen(buf) - 1);
 		if (FLAGS(thing) & GOD)
-			strcat(buf, " GOD");
+			strncat(buf, " GOD", BUFFER_LEN - strlen(buf) - 1);
 		if (FLAGS(thing) & WIZARD)
-			strcat(buf, " WIZARD");
+			strncat(buf, " WIZARD", BUFFER_LEN - strlen(buf) - 1);
 		if (FLAGS(thing) & QUELL)
-			strcat(buf, " QUELL");
+			strncat(buf, " QUELL", BUFFER_LEN - strlen(buf) - 1);
 		if (FLAGS(thing) & STICKY) {
 			if (Typeof(thing) == TYPE_PROGRAM)
-				strcat(buf, " SETUID");
+				strncat(buf, " SETUID", BUFFER_LEN - strlen(buf) - 1);
 			else if (Typeof(thing) == TYPE_PLAYER)
-				strcat(buf, " SILENT");
+				strncat(buf, " SILENT", BUFFER_LEN - strlen(buf) - 1);
 			else
-				strcat(buf, " STICKY");
+				strncat(buf, " STICKY", BUFFER_LEN - strlen(buf) - 1);
 		}
 		if (FLAGS(thing) & SAFE)
-			strcat(buf, " SAFE");
+			strncat(buf, " SAFE", BUFFER_LEN - strlen(buf) - 1);
 		if (FLAGS(thing) & AUDIBLE)
-			strcat(buf, " AUDIBLE");
+			strncat(buf, " AUDIBLE", BUFFER_LEN - strlen(buf) - 1);
 		if (FLAGS(thing) & DARK)
-			strcat(buf,
+			strncat(buf,
 					(Typeof(thing) != TYPE_PROGRAM && !Puppet(thing)) ? " DARK"
-							: " DEBUGGING");
+							: " DEBUGGING", BUFFER_LEN - strlen(buf) - 1);
 		if (FLAGS(thing) & LINK_OK)
-			strcat(buf, " LINK_OK");
+			strncat(buf, " LINK_OK", BUFFER_LEN - strlen(buf) - 1);
 		if (FLAGS(thing) & MUCKER)
-			strcat(buf, ((FLAGS(thing) & WIZARD) && (Typeof(thing)
-					== TYPE_PLAYER)) ? " MONITOR" : " MUCKER");
+			strncat(buf, ((FLAGS(thing) & WIZARD) && (Typeof(thing)
+					== TYPE_PLAYER)) ? " MONITOR" : " MUCKER", BUFFER_LEN - strlen(buf) - 1);
 		if (FLAGS(thing) & BUILDER)
-			strcat(buf, " BUILDER");
+			strncat(buf, " BUILDER", BUFFER_LEN - strlen(buf) - 1);
 #ifdef PLAYER_CHOWN
 		if (FLAGS(thing) & CHOWN_OK)
-			strcat(buf, " CHOWN_OK");
+			strncat(buf, " CHOWN_OK", BUFFER_LEN - strlen(buf) - 1);
 #endif /* PLAYER_CHOWN */
 		if (FLAGS(thing) & JUMP_OK)
-			strcat(buf, " JUMP_OK");
+			strncat(buf, " JUMP_OK", BUFFER_LEN - strlen(buf) - 1);
 		if (FLAGS(thing) & HAVEN)
-			strcat(buf, (Typeof(thing) == TYPE_EXIT) ? " HEAR" : " HAVEN");
+			strncat(buf, (Typeof(thing) == TYPE_EXIT) ? " HEAR" : " HAVEN", BUFFER_LEN - strlen(buf) - 1);
 		if (FLAGS(thing) & ABODE) {
 			if (Typeof(thing) == TYPE_EXIT)
-				strcat(buf, " AUTOSTART");
+				strncat(buf, " AUTOSTART", BUFFER_LEN - strlen(buf) - 1);
 			else if (Typeof(thing) == TYPE_PLAYER)
-				strcat(buf, " AUTHOR");
+				strncat(buf, " AUTHOR", BUFFER_LEN - strlen(buf) - 1);
 			else
-				strcat(buf, " ABODE");
+				strncat(buf, " ABODE", BUFFER_LEN - strlen(buf) - 1);
 		}
 		if (FLAGS(thing) & ENTER_OK)
-			strcat(buf, " ENTER_OK");
+			strncat(buf, " ENTER_OK", BUFFER_LEN - strlen(buf) - 1);
 		if (FLAGS(thing) & NOSPOOF)
-			strcat(buf, " NOSPOOF");
+			strncat(buf, " NOSPOOF", BUFFER_LEN - strlen(buf) - 1);
 		if (FLAGS(thing) & UNFIND)
-			strcat(buf, " UNFINDABLE");
+			strncat(buf, " UNFINDABLE", BUFFER_LEN - strlen(buf) - 1);
 		if (FLAGS(thing) & VISUAL)
-			strcat(buf, " VISUAL");
+			strncat(buf, " VISUAL", BUFFER_LEN - strlen(buf) - 1);
 		if (FLAGS(thing) & VERBOSE)
-			strcat(buf, " VERBOSE");
+			strncat(buf, " VERBOSE", BUFFER_LEN - strlen(buf) - 1);
 		if (FLAGS(thing) & INTERACTIVE)
-			strcat(buf, " INTERACTIVE");
+			strncat(buf, " INTERACTIVE", BUFFER_LEN - strlen(buf) - 1);
 	}
 
 	return buf;

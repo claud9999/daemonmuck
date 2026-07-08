@@ -110,7 +110,8 @@ char *pronoun_substitute(dbref player, char *str) {
 
 	tmp = tmp_buf;
 
-	strcpy(tmp, str);
+	strncpy(tmp, str, BUFFER_LEN - 1);
+	tmp[BUFFER_LEN - 1] = '\0';
 
 	result = buf;
 	while (*tmp && lngth_sofar < (BUFFER_LEN - 1)) {
@@ -123,7 +124,7 @@ char *pronoun_substitute(dbref player, char *str) {
 			if (self_sub) {
 				lngth_sofar += strlen(self_sub);
 				if (lngth_sofar < BUFFER_LEN)
-					strcat(result, self_sub);
+					strncat(result, self_sub, BUFFER_LEN - strlen(result) - 1);
 				if (isupper(prn[1]))
 					*result = toupper(*result);
 				result += strlen(result);
@@ -141,7 +142,7 @@ char *pronoun_substitute(dbref player, char *str) {
 				case 'R':
 					lngth_sofar += strlen(unparse_name(player));
 					if (lngth_sofar < BUFFER_LEN)
-						strcat(result, unparse_name(player));
+						strncat(result, unparse_name(player), BUFFER_LEN - strlen(result) - 1);
 					break;
 				case 'a':
 				case 'A':
@@ -149,8 +150,8 @@ char *pronoun_substitute(dbref player, char *str) {
 				case 'P':
 					lngth_sofar += strlen(unparse_name(player)) + 2;
 					if (lngth_sofar < BUFFER_LEN) {
-						strcat(result, unparse_name(player));
-						strcat(result, "'s");
+						strncat(result, unparse_name(player), BUFFER_LEN - strlen(result) - 1);
+						strncat(result, "'s", BUFFER_LEN - strlen(result) - 1);
 					}
 					break;
 				default:
@@ -167,46 +168,46 @@ char *pronoun_substitute(dbref player, char *str) {
 					lngth_sofar += strlen(absolute[genderof(player,
 							access_rights(player, player, NOTHING))]);
 					if (lngth_sofar < BUFFER_LEN)
-						strcat(result, absolute[genderof(player, access_rights(
-								player, player, NOTHING))]);
+						strncat(result, absolute[genderof(player, access_rights(
+								player, player, NOTHING))], BUFFER_LEN - strlen(result) - 1);
 					break;
 				case 's':
 				case 'S':
 					lngth_sofar += strlen(subjective[genderof(player,
 							access_rights(player, player, NOTHING))]);
 					if (lngth_sofar < BUFFER_LEN)
-						strcat(result, subjective[genderof(player,
-								access_rights(player, player, NOTHING))]);
+						strncat(result, subjective[genderof(player,
+								access_rights(player, player, NOTHING))], BUFFER_LEN - strlen(result) - 1);
 					break;
 				case 'p':
 				case 'P':
 					lngth_sofar += strlen(possessive[genderof(player,
 							access_rights(player, player, NOTHING))]);
 					if (lngth_sofar < BUFFER_LEN)
-						strcat(result, possessive[genderof(player,
-								access_rights(player, player, NOTHING))]);
+						strncat(result, possessive[genderof(player,
+								access_rights(player, player, NOTHING))], BUFFER_LEN - strlen(result) - 1);
 					break;
 				case 'o':
 				case 'O':
 					lngth_sofar += strlen(objective[genderof(player,
 							access_rights(player, player, NOTHING))]);
 					if (lngth_sofar < BUFFER_LEN)
-						strcat(result, objective[genderof(player,
-								access_rights(player, player, NOTHING))]);
+						strncat(result, objective[genderof(player,
+								access_rights(player, player, NOTHING))], BUFFER_LEN - strlen(result) - 1);
 					break;
 				case 'r':
 				case 'R':
 					lngth_sofar += strlen(reflexive[genderof(player,
 							access_rights(player, player, NOTHING))]);
 					if (lngth_sofar < BUFFER_LEN)
-						strcat(result, reflexive[genderof(player,
-								access_rights(player, player, NOTHING))]);
+						strncat(result, reflexive[genderof(player,
+								access_rights(player, player, NOTHING))], BUFFER_LEN - strlen(result) - 1);
 					break;
 				case 'n':
 				case 'N':
 					lngth_sofar += strlen(unparse_name(player));
 					if (lngth_sofar < BUFFER_LEN)
-						strcat(result, unparse_name(player));
+						strncat(result, unparse_name(player), BUFFER_LEN - strlen(result) - 1);
 					break;
 				default:
 					*result = *tmp;
@@ -240,7 +241,8 @@ char *dup_string(char *string) {
 	/*  if((s = (char *)calloc(strlen(string)+1, sizeof(char))) == 0) abort(); */
 	if (!(s = (char *) calloc(i, sizeof(char))))
 		abort();
-	strcpy(s, string);
+	strncpy(s, string, i - 1);
+	s[i - 1] = '\0';
 	return s;
 }
 
@@ -254,7 +256,8 @@ char *dup_it(char *string) {
 		string = "";
 	if ((s = (char *) calloc(strlen(string) + 1, sizeof(char))) == 0)
 		abort();
-	strcpy(s, string);
+	strncpy(s, string, strlen(string));
+	s[strlen(string)] = '\0';
 	return s;
 }
 

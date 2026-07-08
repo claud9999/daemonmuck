@@ -108,7 +108,7 @@ thing = i;
   {
     case TYPE_THING:
       /* print link */
-      sprintf(buf, "Home: %s",
+      snprintf(buf, BUFFER_LEN, "Home: %s",
         unparse_object(player, DBFETCH(thing)->link)); /* home */
       bitch(player, buf);
       /* print location if player can link to it */
@@ -116,7 +116,7 @@ thing = i;
         (controls(player, DBFETCH(thing)->location) ||
         can_link_to(player, NOTYPE, DBFETCH(thing)->location)))
       {
-        sprintf(buf, "Location: %s",
+        snprintf(buf, BUFFER_LEN, "Location: %s",
           unparse_object(player, DBFETCH(thing)->location));
         bitch(player, buf);
       }
@@ -124,7 +124,7 @@ thing = i;
     case TYPE_PLAYER:
 
       /* print home */
-      sprintf(buf, "Home: %s",
+      snprintf(buf, BUFFER_LEN, "Home: %s",
         unparse_object(player, DBFETCH(thing)->link)); /* home */
       bitch(player, buf);
 
@@ -133,7 +133,7 @@ thing = i;
         (controls(player, DBFETCH(thing)->location) ||
         can_link_to(player, NOTYPE, DBFETCH(thing)->location)))
       {
-        sprintf(buf, "Location: %s",
+        snprintf(buf, BUFFER_LEN, "Location: %s",
           unparse_object(player, DBFETCH(thing)->location));
         bitch(player, buf);
       }
@@ -141,7 +141,7 @@ thing = i;
     case TYPE_EXIT:
       if (DBFETCH(thing)->location != NOTHING)
       {
-        sprintf(buf, "Source: %s",
+        snprintf(buf, BUFFER_LEN, "Source: %s",
           unparse_object(player, DBFETCH(thing)->location));
         bitch(player, buf);
       }
@@ -157,7 +157,7 @@ thing = i;
             bitch(player, "Destination: *HOME*");
             break;
           default:
-            sprintf(buf, "Destination: %s",
+            snprintf(buf, BUFFER_LEN, "Destination: %s",
               unparse_object(player, (DBFETCH(thing)->sp.exit.dest)[i]));
             bitch(player, buf);
             break;
@@ -167,7 +167,7 @@ thing = i;
     case TYPE_PROGRAM:
       if (DBFETCH(thing)->sp.program.siz)
       {
-        sprintf(buf, "Program compiled size: %d",
+        snprintf(buf, BUFFER_LEN, "Program compiled size: %d",
           DBFETCH(thing)->sp.program.siz);
         bitch(player, buf);
       }
@@ -178,7 +178,7 @@ thing = i;
         (controls(player, DBFETCH(thing)->location) ||
         can_link_to(player, NOTYPE, DBFETCH(thing)->location)))
       {
-        sprintf(buf, "Location: %s",
+        snprintf(buf, BUFFER_LEN, "Location: %s",
           unparse_object(player, DBFETCH(thing)->location));
         bitch(player, buf);
       }
@@ -394,6 +394,7 @@ char *alloc_string(char *string)
   if((s = (char *) malloc(strlen(string)+1)) == 0) {
     abort();
   }
-  strcpy(s, string);
+  strncpy(s, string, strlen(string));
+  s[strlen(string)] = '\0';
   return s;
 }

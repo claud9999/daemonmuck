@@ -40,20 +40,23 @@ char *insttotext(inst *theinst) {
 	case PROG_PRIMITIVE:
 		if (theinst->data.number >= BASE_MIN && theinst->data.number
 				<= BASE_MAX)
-			strcpy(buffer, base_inst[theinst->data.number - BASE_MIN]);
+   strncpy(buffer, base_inst[theinst->data.number - BASE_MIN], BUFFER_LEN - 1);
+   buffer[BUFFER_LEN - 1] = '\0';
 		else
-			strcpy(buffer, "???");
+   strncpy(buffer, "???", BUFFER_LEN - 1);
+   buffer[BUFFER_LEN - 1] = '\0';
 		break;
 	case PROG_STRING:
 		if (!theinst->data.string) {
-			strcpy(buffer, "\"\"");
+   strncpy(buffer, "\"\"", BUFFER_LEN - 1);
+   buffer[BUFFER_LEN - 1] = '\0';
 			break;
 		}
 		snprintf(buffer, 64, "\"%1.29s", theinst->data.string);
 		if (strlen(theinst->data.string) <= 30)
-			strcat(buffer, "\"");
+   strncat(buffer, "\"", BUFFER_LEN - strlen(buffer) - 1);
 		else
-			strcat(buffer, "_");
+   strncat(buffer, "_", BUFFER_LEN - strlen(buffer) - 1);
 		break;
 	case PROG_INTEGER:
 		snprintf(buffer, 64, "%ld", theinst->data.number);
@@ -62,7 +65,8 @@ char *insttotext(inst *theinst) {
 		snprintf(buffer, 64, "%G", theinst->data.fnum);
 		break;
 	case PROG_ADD:
-		strcpy(buffer, "addr");
+  strncpy(buffer, "addr", BUFFER_LEN - 1);
+  buffer[BUFFER_LEN - 1] = '\0';
 		break;
 	case PROG_OBJECT:
 		snprintf(buffer, 64, "#%ld", theinst->data.objref);
@@ -71,7 +75,8 @@ char *insttotext(inst *theinst) {
 		snprintf(buffer, 64, "V%ld", theinst->data.number);
 		break;
 	default:
-		strcpy(buffer, "???");
+  strncpy(buffer, "???", BUFFER_LEN - 1);
+  buffer[BUFFER_LEN - 1] = '\0';
 		break;
 	}
 	return buffer;
@@ -84,9 +89,9 @@ char *insttoerr(inst *theinst) {
 	snprintf(smallbuf, 12, "%d", theinst->linenum);
 
 	foo = insttotext(theinst);
-	strcat(foo, " (Line ");
-	strcat(foo, smallbuf);
-	strcat(foo, ")");
+ strncat(foo, " (Line ", BUFFER_LEN - strlen(foo) - 1);
+ strncat(foo, smallbuf, BUFFER_LEN - strlen(foo) - 1);
+ strncat(foo, ")", BUFFER_LEN - strlen(foo) - 1);
 	return foo;
 }
 

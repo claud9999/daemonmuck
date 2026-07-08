@@ -429,7 +429,8 @@ descriptor_data *new_connection(int s) {
 	if (newsock < 0)
 		return 0;
 	else {
-		strcpy(hostname, addrout(addr.sin_addr.s_addr));
+  strncpy(hostname, addrout(addr.sin_addr.s_addr), BUFFER_LEN - 1);
+  hostname[BUFFER_LEN - 1] = '\0';
 		log_status("ACCEPT: %s(%d) on descriptor %d\n", hostname,
 				ntohs (addr.sin_port), newsock);
 		return initializesock(newsock, hostname);
@@ -719,7 +720,8 @@ char *strsave(char *s) {
 
 	MALLOC (p, char, strlen(s) + 1);
 
-	if (p) strcpy(p, s);
+ strncpy(p, s, BUFFER_LEN - 1);
+ p[BUFFER_LEN - 1] = '\0';
 	return p;
 }
 

@@ -427,20 +427,23 @@ void do_drop(__DO_PROTO) {
 		exec_or_notify(player, loc, GET_DROP(loc));
 
 	if (GET_ODROP(thing)) {
-		strcpy(buf, unparse_name(player));
-		strcat(buf, " ");
-		strcat(buf, pronoun_substitute(player, GET_ODROP(thing)));
+  strncpy(buf, unparse_name(player), BUFFER_LEN - 1);
+  buf[BUFFER_LEN - 1] = '\0';
+  strncat(buf, " ", BUFFER_LEN - strlen(buf) - 1);
+  strncat(buf, pronoun_substitute(player, GET_ODROP(thing)), BUFFER_LEN - strlen(buf) - 1);
 	} else {
-		strcpy(buf, unparse_name(player));
-		strcat(buf, " drops ");
-		strcat(buf, unparse_name(thing));
+  strncpy(buf, unparse_name(player), BUFFER_LEN - 1);
+  buf[BUFFER_LEN - 1] = '\0';
+  strncat(buf, " drops ", BUFFER_LEN - strlen(buf) - 1);
+  strncat(buf, unparse_name(thing), BUFFER_LEN - strlen(buf) - 1);
 	}
 	notify_except(player, loc, player, buf);
 
 	if (GET_ODROP(loc)) {
-		strcpy(buf, unparse_name(thing));
-		strcat(buf, " ");
-		strcat(buf, pronoun_substitute(thing, GET_ODROP(loc)));
+  strncpy(buf, unparse_name(thing), BUFFER_LEN - 1);
+  buf[BUFFER_LEN - 1] = '\0';
+  strncat(buf, " ", BUFFER_LEN - strlen(buf) - 1);
+  strncat(buf, pronoun_substitute(thing, GET_ODROP(loc)), BUFFER_LEN - strlen(buf) - 1);
 		notify_except(player, loc, player, buf);
 	}
 }

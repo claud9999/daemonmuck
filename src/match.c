@@ -171,7 +171,8 @@ void match_exits(dbref thing, match_data *md) {
 			for (p = (char *) md->match_name; p && (*p != ' '); p++)
 				;
 			if (p)
-				strcpy(match_args, p + 1);
+    strncpy(match_args, p + 1, BUFFER_LEN - 1);
+    match_args[BUFFER_LEN - 1] = '\0';
 			else
 				*match_args = '\0';
 			continue;
@@ -209,7 +210,8 @@ void match_exits(dbref thing, match_data *md) {
 						md->exact_match = exit1;
 						md->longest_match = strlen(md->match_name) - strlen(p);
 						if (*p == ' ') {
-							strcpy(match_args, p + 1);
+       strncpy(match_args, p + 1, BUFFER_LEN - 1);
+       match_args[BUFFER_LEN - 1] = '\0';
 						} else {
 							*match_args = '\0';
 						}
@@ -219,7 +221,8 @@ void match_exits(dbref thing, match_data *md) {
 								md);
 						if (md->exact_match == exit1) {
 							if (*p == ' ') {
-								strcpy(match_args, p + 1);
+        strncpy(match_args, p + 1, BUFFER_LEN - 1);
+        match_args[BUFFER_LEN - 1] = '\0';
 							} else {
 								*match_args = '\0';
 							}
@@ -297,7 +300,8 @@ void match_player_actions(match_data *md) {
 void match_all_exits(match_data *md) {
 	dbref loc = 0l;
 
-	strcpy(match_args, "\0");
+ strncpy(match_args, "\0", BUFFER_LEN - 1);
+ match_args[BUFFER_LEN - 1] = '\0';
 	if ((loc = DBFETCH(md->match_who)->location) != NOTHING)
 		match_room_exits(loc, md);
 	if (md->exact_match == NOTHING)

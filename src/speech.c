@@ -210,7 +210,8 @@ int vnotify_listener(dbref player, dbref listener, dbref location, char *msg,
 			/* uh oh, a spoof! */
 			snprintf(buf2, BUFFER_LEN, "[%s] %s",
 					unparse_object(listener, OWNER(player)), buf1);
-			strcpy(buf1, buf2);
+   strncpy(buf1, buf2, BUFFER_LEN - 1);
+   buf1[BUFFER_LEN - 1] = '\0';
 		}
 	}
 	retval = notify_nolisten(listener, buf1);

@@ -255,7 +255,7 @@ void prims_subst(__P_PROTO) {
 		replacement = DoNullInd(p_oper2->data.string);
 		while (xp_buf[i]) {
 			if (!strncmp(xp_buf + i, match, strlen(p_oper1->data.string))) {
-				strcat(p_buf, replacement);
+    strncat(p_buf, replacement, BUFFER_LEN - strlen(p_buf) - 1);
 				i += strlen(p_oper1->data.string);
 				j += *replacement ? strlen(p_oper2->data.string) : 0;
 			} else {
@@ -345,7 +345,8 @@ void prims_pronoun_sub(__P_PROTO) {
 		abort_interp("Invalid argument (2)");
 
 	if (p_oper1->data.string)
-		strcpy(p_buf, p_oper1->data.string);
+  strncpy(p_buf, p_oper1->data.string, BUFFER_LEN - 1);
+  p_buf[BUFFER_LEN - 1] = '\0';
 
 	CLEAR(p_oper1);
 	CLEAR(p_oper2);
@@ -396,7 +397,8 @@ void prims_flagstr(__P_PROTO) {
 		abort_interp("Non-object argument.");
 
 	object = p_oper1->data.objref;
-	strcpy(p_buf, (unparse_flags(object)));
+ strncpy(p_buf, (unparse_flags(object)), BUFFER_LEN - 1);
+ p_buf[BUFFER_LEN - 1] = '\0';
 
 	CLEAR(p_oper1);
 	push(arg, top, PROG_STRING, MIPSCAST dup_string(p_buf));
@@ -439,7 +441,8 @@ void prims_unparse_flags(__P_PROTO) {
 		abort_interp("Non-object argument.");
 
 	object = p_oper1->data.objref;
-	strcpy(p_buf, (flag_description(object)));
+ strncpy(p_buf, (flag_description(object)), BUFFER_LEN - 1);
+ p_buf[BUFFER_LEN - 1] = '\0';
 
 	CLEAR(p_oper1);
 	push(arg, top, PROG_STRING, MIPSCAST dup_string(p_buf));
@@ -666,7 +669,8 @@ void prims_striplead(__P_PROTO) { /* string -- string' */
 	if (*top >= STACK_SIZE)
 		abort_interp("Stack Overflow.");
 
-	strcpy(p_buf, DoNullInd(p_oper1->data.string));
+ strncpy(p_buf, DoNullInd(p_oper1->data.string), BUFFER_LEN - 1);
+ p_buf[BUFFER_LEN - 1] = '\0';
 	for (string = p_buf; *string && isspace(*string); string++)
 		;
 
@@ -682,7 +686,8 @@ void prims_striptail(__P_PROTO) { /* string -- string' */
 	if (*top >= STACK_SIZE)
 		abort_interp("Stack Overflow.");
 
-	strcpy(p_buf, DoNullInd(p_oper1->data.string));
+ strncpy(p_buf, DoNullInd(p_oper1->data.string), BUFFER_LEN - 1);
+ p_buf[BUFFER_LEN - 1] = '\0';
 	p_result = strlen(p_buf);
 	while ((p_result-- > 0) && isspace(p_buf[p_result]))
 		p_buf[p_result] = '\0';
@@ -701,8 +706,10 @@ void prims_smatch(__P_PROTO) {
 	if (!p_oper1->data.string || !p_oper2->data.string)
 		abort_interp("Null string argument.");
 
-	strcpy(p_buf, p_oper1->data.string);
-	strcpy(xbuf, p_oper2->data.string);
+ strncpy(p_buf, p_oper1->data.string, BUFFER_LEN - 1);
+ p_buf[BUFFER_LEN - 1] = '\0';
+ strncpy(xbuf, p_oper2->data.string, BUFFER_LEN - 1);
+ xbuf[BUFFER_LEN - 1] = '\0';
 	CLEAR(p_oper1);
 	CLEAR(p_oper2);
 	p_result = equalstr(p_buf, xbuf);
