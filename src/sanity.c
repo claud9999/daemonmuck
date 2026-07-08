@@ -41,65 +41,66 @@ thing = i;
 
   {
     case TYPE_ROOM:
-      sprintf(buf, "%s  Owner: %s  Parent: ", unparse_object(player, thing),
+      snprintf(buf, BUFFER_LEN, "%s  Owner: %s  Parent: ", unparse_object(player, thing),
         NAME(OWNER(thing)));
-      strcat(buf, unparse_object(player, DBFETCH(thing)->location));
+      strncat(buf, unparse_object(player, DBFETCH(thing)->location), BUFFER_LEN - strlen(buf) - 1);
       break;
     case TYPE_THING:
-      sprintf(buf, "%s  Owner: %s  Value: %d", unparse_object(player, thing),
+      snprintf(buf, BUFFER_LEN, "%s  Owner: %s  Value: %d", unparse_object(player, thing),
         NAME(OWNER(thing)), DBFETCH(thing)->pennies);
       break;
     case TYPE_PLAYER:
-      sprintf(buf, "%s  Coconuts: %d", unparse_object(player, thing),
+      snprintf(buf, BUFFER_LEN, "%s  Coconuts: %d", unparse_object(player, thing),
         DBFETCH(thing)->pennies);
       break;
     case TYPE_EXIT:
     case TYPE_PROGRAM:
-      sprintf(buf, "%s  Owner: %s", unparse_object(player, thing),
+      snprintf(buf, BUFFER_LEN, "%s  Owner: %s", unparse_object(player, thing),
         NAME(OWNER(thing)));
       break;
     case TYPE_GARBAGE:
-      strcpy(buf, unparse_object(player, thing));
+      strncpy(buf, unparse_object(player, thing), BUFFER_LEN - 1);
+      buf[BUFFER_LEN - 1] = '\0';
       break;
   }
   bitch(player, buf);
   if(DBFETCH(thing)->desc) bitch(player, DBFETCH(thing)->desc);
-  sprintf(buf, "Key: %s", unparse_boolexp(player, DBFETCH(thing)->key));
+  snprintf(buf, BUFFER_LEN, "Key: %s", unparse_boolexp(player, DBFETCH(thing)->key));
   bitch(player, buf);
 
   if(DBFETCH(thing)->fail)
   {
-    sprintf(buf, "Fail: %s", DBFETCH(thing)->fail);
+    snprintf(buf, BUFFER_LEN, "Fail: %s", DBFETCH(thing)->fail);
     bitch(player, buf);
   }
 
   if(DBFETCH(thing)->succ)
   {
-    sprintf(buf, "Success: %s", DBFETCH(thing)->succ);
+    snprintf(buf, BUFFER_LEN, "Success: %s", DBFETCH(thing)->succ);
     bitch(player, buf);
   }
 
   if (DBFETCH(thing)->drop)
   {
-    sprintf(buf, "Drop: %s", DBFETCH(thing)->drop);
+    snprintf(buf, BUFFER_LEN, "Drop: %s", DBFETCH(thing)->drop);
     bitch(player, buf);
   }
 
   if(DBFETCH(thing)->ofail)
   {
-    sprintf(buf, "Ofail: %s", DBFETCH(thing)->ofail);
+    snprintf(buf, BUFFER_LEN, "Ofail: %s", DBFETCH(thing)->ofail);
     bitch(player, buf);
   }
 
   if(DBFETCH(thing)->osucc)
   {
-    sprintf(buf, "Osuccess: %s", DBFETCH(thing)->osucc);
+    snprintf(buf, BUFFER_LEN, "Osuccess: %s", DBFETCH(thing)->osucc);
     bitch(player, buf);
   }
 
   if (DBFETCH(thing)->odrop)
   {
-    sprintf(buf, "Odrop: %s", DBFETCH(thing)->odrop);
+    snprintf(buf, BUFFER_LEN, "Odrop: %s", DBFETCH(thing)->odrop);
     bitch(player, buf);
   }
 
